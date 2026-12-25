@@ -37,17 +37,30 @@ def _sprite_url():
 def asset(path):
     """Static URL that changes whenever the file changes.
 
-    In production ManifestStaticFilesStorage already puts a content hash in the name.
-    In development we append the file's modification time so browsers never keep a
-    stale stylesheet or script after an edit.
+    Appends the file's modification time (?v=...) so browsers and Cloudflare fetch a
+    fresh copy after every deploy instead of serving a stale stylesheet or script.
+    Production storage does not hash file names, so this is the only cache-buster.
+    In production the version is looked up once per process; the service is
+    restarted on each deploy, which picks up the new files.
     """
-    url = static(path)
     if settings.DEBUG:
-        from django.contrib.staticfiles import finders
-        found = finders.find(path)
-        if found:
-            url += '?v=%d' % int(os.path.getmtime(found))
+        return _versioned_static(path)
+    return _versioned_static_cached(path)
+
+
+def _versioned_static(path):
+    from django.contrib.staticfiles import finders
+    url = static(path)
+    found = finders.find(path)
+    if not found:  # e.g. only present in STATIC_ROOT
+        candidate = os.path.join(str(settings.STATIC_ROOT or ''), path)
+        found = candidate if os.path.isfile(candidate) else None
+    if found:
+        url += ('&' if '?' in url else '?') + 'v=%d' % int(os.path.getmtime(found))
     return url
+
+
+_versioned_static_cached = lru_cache(maxsize=256)(_versioned_static)
 
 
 @register.simple_tag

@@ -20,4 +20,4 @@
 </div>
 {# Hide the ribbon before it paints if this visitor already closed it this season #}
 <script>try{if(localStorage.getItem('hs-ribbon-closed')==='{{ holiday.new_year }}')document.querySelector('[data-holiday-ribbon]').hidden=true}catch(e){}</script>
-{% if holiday.snow %}<canvas class="snowfall" data-snowfall aria-hidden="true"></canvas>{% endif %}
+{% if holiday.snow %}<canvas class="snowfall" data-snowfall aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:999"></canvas>{% endif %}
