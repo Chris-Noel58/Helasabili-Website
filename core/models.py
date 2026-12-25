@@ -3,6 +3,7 @@ from django.core.validators import URLValidator, EmailValidator
 from django.utils.text import slugify
 from PIL import Image, ImageOps
 import os
+import datetime
 from django.utils import timezone
 from django.db.models.signals import post_delete, pre_save
 from django.dispatch import receiver
@@ -571,6 +572,31 @@ class SiteSettings(models.Model):
     """Singleton model to store site-wide settings like logo."""
     site_name = models.CharField(max_length=255, default='NCHSM', blank=True)
     logo = models.ImageField(upload_to='site/', blank=True, null=True)
+
+    # Holiday theme: festive ribbon, colours, snowfall and a New Year countdown on the
+    # public site. Only the day and month of the dates are used, so it repeats every year.
+    holiday_enabled = models.BooleanField(
+        'Holiday theme on', default=True,
+        help_text='Switch the festive look on or off. It only shows between the start and end dates.',
+    )
+    holiday_start = models.DateField(
+        'Show from', default=datetime.date(2026, 12, 15),
+        help_text='Day and month only; it repeats every year.',
+    )
+    holiday_end = models.DateField(
+        'Show until', default=datetime.date(2027, 1, 2),
+        help_text='Last day it shows (can be in January).',
+    )
+    holiday_message = models.CharField(
+        'Ribbon message', max_length=160, blank=True,
+        default='Merry Christmas & a prosperous New Year from all of us at Helasabili!',
+    )
+    holiday_snow = models.BooleanField(
+        'Snowfall', default=True,
+        help_text='Gentle falling snow. Visitors can still turn it off.',
+    )
+    holiday_countdown = models.BooleanField('New Year countdown', default=True)
+
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -589,6 +615,18 @@ class SiteSettings(models.Model):
         if self.logo:
             return self.logo.url
         return ''
+
+    def holiday_is_active(self, today=None):
+        """True when the holiday theme is on and today falls inside its yearly window."""
+        if not (self.holiday_enabled and self.holiday_start and self.holiday_end):
+            return False
+        today = today or timezone.localdate()
+        day = (today.month, today.day)
+        start = (self.holiday_start.month, self.holiday_start.day)
+        end = (self.holiday_end.month, self.holiday_end.day)
+        if start <= end:
+            return start <= day <= end
+        return day >= start or day <= end  # window wraps over New Year
 
 class TeamMember(models.Model):
     name = models.CharField(max_length=200)

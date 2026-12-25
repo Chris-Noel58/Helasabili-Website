@@ -12,11 +12,12 @@ from django.core.paginator import Paginator
 from django.conf import settings
 from core.models import (
     Course, BlogPost, Testimonial, GalleryImage,
-    Application, SiteVisitBooking, AboutPage, ContactInfo, AdminProfile, ContactMessage, TeamMember
+    Application, SiteVisitBooking, AboutPage, ContactInfo, AdminProfile, ContactMessage, TeamMember, SiteSettings
 )
 from core.forms import (
     CourseForm, CourseImageFormSet, BlogPostForm, TestimonialForm, GalleryImageForm,
-    AboutPageForm, ContactInfoForm, AdminLoginForm, ContactForm, TeamMemberForm
+    AboutPageForm, ContactInfoForm, AdminLoginForm, ContactForm, TeamMemberForm,
+    HolidayThemeForm,
 )
 from django.contrib.auth.models import User
 from website.views import get_client_ip
@@ -755,6 +756,28 @@ def about_page_edit(request):
     return render(request, 'dashboard/about/form.html', {
         'form': form,
         'title': 'Edit About Page'
+    })
+
+
+# ===================== HOLIDAY THEME =====================
+
+@login_required(login_url='dashboard:login')
+@user_passes_test(is_admin)
+def holiday_theme_edit(request):
+    """Switch the festive look of the public site on or off and set when it shows."""
+    site_settings = SiteSettings.objects.first() or SiteSettings.objects.create(site_name='Helasabili')
+    if request.method == 'POST':
+        form = HolidayThemeForm(request.POST, instance=site_settings)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Holiday theme saved.')
+            return redirect('dashboard:holiday_theme_edit')
+    else:
+        form = HolidayThemeForm(instance=site_settings)
+
+    return render(request, 'dashboard/holiday/form.html', {
+        'form': form,
+        'is_live': site_settings.holiday_is_active(),
     })
 
 

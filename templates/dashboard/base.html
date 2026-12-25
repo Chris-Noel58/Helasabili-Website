@@ -359,6 +359,13 @@
             </li>
             
             <li class="nav-item">
+                <a class="nav-link {% if 'holiday' in request.resolver_match.url_name %}active{% endif %}"
+                   href="{% url 'dashboard:holiday_theme_edit' %}">
+                    <i class="fas fa-snowflake"></i> <span class="sidebar-link-text">Holiday Theme</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
                 <a class="nav-link" href="/admin/core/contactinfo/add/">
                     <i class="fas fa-phone"></i> <span class="sidebar-link-text">Add Contact Info</span>
                 </a>

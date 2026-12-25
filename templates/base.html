@@ -48,9 +48,12 @@
     <script src="{% asset 'js/main.js' %}" defer></script>
     <script src="{% asset 'js/chat_widget.js' %}" defer></script>
     <script src="{% asset 'js/site_visit_popup.js' %}" defer></script>
+    {% if holiday %}<script src="{% asset 'js/holiday.js' %}" defer></script>{% endif %}
 </head>
-<body class="{% block body_class %}{% endblock %}">
+<body class="{% if holiday %}is-holiday {% endif %}{% block body_class %}{% endblock %}">
     <a class="skip-link" href="#main">Skip to content</a>
+
+    {% if holiday %}{% include 'partials/holiday.html' %}{% endif %}
 
     {% include 'partials/navbar.html' %}
 

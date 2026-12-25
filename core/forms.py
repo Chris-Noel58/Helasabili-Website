@@ -7,7 +7,7 @@ from crispy_forms.layout import Layout, Fieldset, Row, Column, Submit, HTML
 from core.rich_text import sanitize_rich_text
 from core.models import (
     Course, CourseImage, BlogPost, Testimonial, CustomerReview, GalleryImage,
-    Application, SiteVisitBooking, AboutPage, ContactInfo, AdminProfile, TeamMember
+    Application, SiteVisitBooking, AboutPage, ContactInfo, AdminProfile, TeamMember, SiteSettings
 )
 from core.models import Video
 
@@ -473,6 +473,24 @@ class AboutPageForm(forms.ModelForm):
             if field_name in cleaned_data:
                 cleaned_data[field_name] = sanitize_rich_text(cleaned_data[field_name])
         return cleaned_data
+
+
+class HolidayThemeForm(forms.ModelForm):
+    """Dashboard switch for the seasonal (Christmas / New Year) look of the public site."""
+    class Meta:
+        model = SiteSettings
+        fields = [
+            'holiday_enabled', 'holiday_start', 'holiday_end',
+            'holiday_message', 'holiday_snow', 'holiday_countdown',
+        ]
+        widgets = {
+            'holiday_enabled': forms.CheckboxInput(attrs={'class': 'form-check-input', 'role': 'switch'}),
+            'holiday_start': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
+            'holiday_end': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}, format='%Y-%m-%d'),
+            'holiday_message': forms.TextInput(attrs={'class': 'form-control', 'maxlength': 160}),
+            'holiday_snow': forms.CheckboxInput(attrs={'class': 'form-check-input', 'role': 'switch'}),
+            'holiday_countdown': forms.CheckboxInput(attrs={'class': 'form-check-input', 'role': 'switch'}),
+        }
 
 
 class ContactInfoForm(forms.ModelForm):

@@ -1,0 +1,23 @@
+{% load ui %}{# Seasonal ribbon + snowfall. Only rendered while the dashboard's Holiday Theme is live. #}
+<div class="holiday-ribbon" data-holiday-ribbon data-year="{{ holiday.new_year }}">
+    <div class="container holiday-ribbon__inner">
+        {% if holiday.message %}
+        <p class="holiday-ribbon__text">{% icon 'gift' %}<span>{{ holiday.message }}</span></p>
+        {% endif %}
+        {% if holiday.countdown %}
+        <p class="holiday-ribbon__count" data-countdown="{{ holiday.new_year_at }}" aria-live="off">
+            <span data-countdown-text>Counting down to {{ holiday.new_year }}</span>
+        </p>
+        {% endif %}
+        <div class="holiday-ribbon__actions">
+            <a class="holiday-ribbon__cta" href="{% url 'website:apply' %}">Start {{ holiday.new_year }} on your own land</a>
+            {% if holiday.snow %}
+            <button type="button" class="holiday-ribbon__btn" data-snow-toggle aria-pressed="true" aria-label="Snowfall" title="Turn snowfall on or off">{% icon 'snowflake' %}</button>
+            {% endif %}
+            <button type="button" class="holiday-ribbon__btn" data-ribbon-close aria-label="Close holiday message">{% icon 'x' %}</button>
+        </div>
+    </div>
+</div>
+{# Hide the ribbon before it paints if this visitor already closed it this season #}
+<script>try{if(localStorage.getItem('hs-ribbon-closed')==='{{ holiday.new_year }}')document.querySelector('[data-holiday-ribbon]').hidden=true}catch(e){}</script>
+{% if holiday.snow %}<canvas class="snowfall" data-snowfall aria-hidden="true"></canvas>{% endif %}

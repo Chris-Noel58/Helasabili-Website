@@ -72,6 +72,9 @@ urlpatterns = [
     path('videos/<int:pk>/edit/', views.video_update, name='video_update'),
     path('videos/<int:pk>/delete/', views.video_delete, name='video_delete'),
     
+    # Seasonal look of the public site
+    path('holiday-theme/', views.holiday_theme_edit, name='holiday_theme_edit'),
+
     # About & Contact
     path('about/edit/', views.about_page_edit, name='about_page_edit'),
     path('contact/edit/', views.contact_info_edit, name='contact_info_edit'),
